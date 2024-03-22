@@ -1,27 +1,41 @@
-import React from 'react'
 import './App.css'
 import { TwitterFollowCard } from './TwitterFollowCard'
+
+const users = [
+    {
+        userName: 'Luis5852',
+        name: 'Luis Gonzalez',
+        isFollowing: true
+    },
+    {
+        userName: 'osav1',
+        name: 'Osmar T.',
+        isFollowing: false
+    },
+    {
+        userName: 'k4saf852',
+        name: 'Katy lala',
+        isFollowing: true
+    }
+]
 
 export function App() {
     return (
         <section className='App'>
-            <TwitterFollowCard 
-                initialIsFollowing={true}
-                userName="Luis234" 
-                name="Luis Gonzalez"
-            />
-            
-            <TwitterFollowCard 
-                initialIsFollowing={false} 
-                userName="ae234" 
-                name="Osmar Teo"
-            />
-            
-            <TwitterFollowCard 
-                initialIsFollowing 
-                userName="kataf" 
-                name="Katy Lala"
-            />
+            {
+                users.map(user => {
+                    const {userName, name, isFollowing} = user
+                    return (
+                        <TwitterFollowCard
+                            key={userName}
+                            userName={userName}
+                            initialIsFollowing={isFollowing}
+                        >
+                            {name}
+                        </TwitterFollowCard>
+                    )
+                })
+            }
         </section>
     )
 }
