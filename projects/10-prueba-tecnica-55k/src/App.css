@@ -1,0 +1,29 @@
+#root {
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+  width: 100%;
+}
+
+/* tr td {
+  background-color: aquamarine;
+} */
+
+tr.show-color:nth-child(odd) {
+  background-color: #121212;
+}
+tr.show-color:nth-child(even) {
+  background-color: #696969;
+}
+
+header {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 32px;
+  justify-content: center;
+  align-items: center;
+}
+
+.cursor {
+  cursor: pointer;
+}
