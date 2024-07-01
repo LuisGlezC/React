@@ -1,16 +1,25 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
-import { SortBy, type User } from './types.d'
+import { SortBy } from './types.d'
 import { UsersLists } from './components/UserList'
+import { useUsers } from './hooks/useUsers'
+
 
 function App() {
-  const [users, setUsers] = useState<User[]>([])
+  const { isLoading, isError, users, refetch, fetchNextPage, hasNextPage } = useUsers()
+  // const users: User[] = data?.pages?.flatMap(page => page.users) ?? []
+
+  // const [users, setUsers] = useState<User[]>([])
   const [showColors, setShowColors] = useState(false)
   const [sorting, setSorting] = useState<SortBy>(SortBy.NONE)
   const [filterCountry, setFilterCountry] = useState<string|null>(null)
 
-  const originalUsers = useRef<User[]>([])
+  // const [loading, setLoading] = useState(false)
+  // const [error, setError] = useState(false)
+  // const [currentPage, setCurrentPage] = useState(1)
+
+  // const originalUsers = useRef<User[]>([])
 
   const toggleColors = () => {
     setShowColors(!showColors)
@@ -22,29 +31,40 @@ function App() {
   }
 
   const handleDelete = (email: string) => {
-    const filteredUsers = users.filter((user) => user.email !== email)
-    setUsers(filteredUsers)
+    // const filteredUsers = users.filter((user) => user.email !== email)
+    // setUsers(filteredUsers)
   }
 
   const handleChangeSort = (sort: SortBy) => {
     setSorting(sort)
   }
 
-  const resetState = () => {
-    setUsers(originalUsers.current)
+  const resetState = async () => {
+    await refetch()
+    // setUsers(originalUsers.current)
   }
 
-  useEffect(() => {
-    fetch("https://randomuser.me/api/?results=200")
-    .then((res) => res.json())
-    .then((res) => {
-      setUsers(res.results)
-      originalUsers.current = res.results
-    }) 
-    .catch(err => {
-      console.error(err)
-    })
-  }, [])
+  // useEffect(() => {
+  //   setLoading(true)
+  //   setError(false)
+
+  //   fetchUsers(currentPage)
+  //   .then(users => {
+  //     // throw new Error('d')
+  //     setUsers(prevUsers => {
+  //       const newUsers = prevUsers.concat(users)
+  //       originalUsers.current = newUsers
+  //       return newUsers
+  //     })
+  //   }) 
+  //   .catch(err => {
+  //     setError(err)
+  //     console.error(err)
+  //   })
+  //   .finally(() => {
+  //     setLoading(false)
+  //   })
+  // }, [currentPage])
 
   const filteredUsers = useMemo(() => {
     console.log('filter')
@@ -54,12 +74,6 @@ function App() {
       })
       : users
   }, [users, filterCountry])
-
-  // const sortedUsers = sortByCountry 
-  // ? filteredUsers.toSorted((a, b) => {
-  //   return a.location.country.localeCompare(b.location.country)
-  // })
-  // : filteredUsers
 
   const sortedUsers = useMemo(() => {
     console.log('sort')
@@ -94,7 +108,23 @@ function App() {
         <input type='text' onChange={(e) => setFilterCountry(e.target.value)} placeholder='Filtrar por país'/>
       </header>
       <main>
+        {users.length > 0 &&
         <UsersLists users={sortedUsers} showColors={showColors} deleteUser={handleDelete} changeSorting={handleChangeSort} />
+        }
+        
+        {isLoading && <p>Cargando...</p>}
+
+        {isError && <p>Ha habido un isError</p>}
+
+        {!isLoading && !isError && users.length === 0 && <p>No hay usuarios</p>}
+
+        {!isLoading && !isError && hasNextPage === true &&
+        <button onClick={ () => { void fetchNextPage() }}>Cargar más resultados</button>
+        }
+
+        {!isLoading && !isError && hasNextPage === false &&
+        <p>No hay más resultados</p>
+        }
       </main>
     </div>
   )
